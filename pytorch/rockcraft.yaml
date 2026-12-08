@@ -1,5 +1,4 @@
-# Based on https://github.com/kubeflow/trainer/blob/v2.1.0/cmd/trainers/torchtune/Dockerfile
-# Underlying image: https://github.com/pytorch/pytorch/blob/v2.7.1/Dockerfile
+# Based on: https://github.com/pytorch/pytorch/blob/v2.15.0/Dockerfile
 
 name: pytorch
 summary: PyTorch distributed runtime for NVIDIA GPUs
@@ -8,9 +7,9 @@ description: |
   from the official PyTorch wheel index inside a uv-managed virtual
   environment, plus torchelastic for fault-tolerant distributed
   training/inference on NVIDIA GPUs.
-version: "2.7.1-cuda12.8-cudnn9-runtime"
+version: "2.15.0-cuda13.4-cudnn9-runtime"
 license: Apache-2.0
-base: ubuntu@22.04
+base: ubuntu@24.04
 run-user: _daemon_
 
 platforms:
@@ -23,10 +22,10 @@ environment:
   PATH: "/opt/venv/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
   NVIDIA_VISIBLE_DEVICES: "all"
   NVIDIA_DRIVER_CAPABILITIES: "compute,utility"
-  # Host-mounted driver paths only; pip packages (nvidia-*-cu12) supply the
+  # Host-mounted driver paths only; torch's pip deps (cuda-toolkit, nvidia-*-cuXX) supply the
   # CUDA runtime, so no system CUDA toolkit is installed in this rock.
   LD_LIBRARY_PATH: "/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
-  PYTORCH_VERSION: "2.7.1"
+  PYTORCH_VERSION: "2.15.0"
 
 parts:
   security-team-requirement:
@@ -50,20 +49,20 @@ parts:
       - ca-certificates
       - curl
     build-environment:
-      - PYTHON_VERSION: "3.11"
+      - PYTHON_VERSION: "3.12"
       # Built in place at their final /opt paths: uv embeds these absolute
       # paths in shebangs/symlinks, so building elsewhere and copying later
       # leaves the venv pointing at a build-only path that doesn't exist at runtime.
       - VIRTUAL_ENV: "/opt/venv"
       - UV_PYTHON_INSTALL_DIR: "/opt/uv/python"
-      - CUDA_VERSION: "12.8"
-      - CUDA_PATH: "cu128"
+      - CUDA_VERSION: "13.4"
+      - CUDA_PATH: "cu134"
       - INSTALL_CHANNEL: "whl"
-      # These version are according to the official PyTorch v2.7.1 compatibility.
-      # https://pytorch.org/get-started/previous-versions
-      - PYTORCH_VERSION: "2.7.1"
-      - TORCHVISION_VERSION: "0.22.1"
-      - TORCHAUDIO_VERSION: "2.7.1"
+      # Customization: Versions pinned for reproducibility, released together with PyTorch 2.15.0.
+      # https://github.com/pytorch/test-infra/blob/v20261208-132919/release/release_versions.sh
+      - PYTORCH_VERSION: "2.15.0"
+      - TORCHVISION_VERSION: "0.29.2"
+      - TORCHAUDIO_VERSION: "2.11.1"
       # Latest Torchelastic version. Upstream installs this version.
       - TORCHELASTIC_VERSION: "0.2.2"
     override-build: |
