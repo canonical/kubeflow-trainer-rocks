@@ -65,7 +65,7 @@ parts:
       - CUDA_PATH: "cu134"
       - INSTALL_CHANNEL: "whl"
       # Customization: Versions pinned for reproducibility, released together with PyTorch 2.15.0.
-      # https://github.com/pytorch/test-infra/blob/v20261208-132919/release/release_versions.sh
+      # https://github.com/pytorch/test-infra/blob/v20261208-132919/release/release_versions.sh#L4-L11
       - PYTORCH_VERSION: "2.15.0"
       - TORCHVISION_VERSION: "0.29.2"
       - TORCHAUDIO_VERSION: "2.11.1"
