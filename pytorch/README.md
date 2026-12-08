@@ -1,9 +1,9 @@
 # PyTorch Rock
 
-Rock for a CUDA-enabled PyTorch distributed runtime, based on the [upstream PyTorch Dockerfile](https://github.com/pytorch/pytorch/blob/v2.7.1/Dockerfile).
+Rock for a CUDA-enabled PyTorch distributed runtime, based on the [upstream PyTorch Dockerfile](https://github.com/pytorch/pytorch/blob/v2.15.0/Dockerfile).
 
-- Base: `ubuntu@22.04`, `amd64` only
-- Contents: `torch` 2.7.1, `torchvision` 0.22.1, `torchaudio` 2.7.1 (CUDA 12.8 wheels) and `torchelastic`, in a uv-managed Python 3.11 venv at `/opt/venv`
+- Base: `ubuntu@24.04`, `amd64` only
+- Contents: `torch` 2.15.0, `torchvision` 0.29.2, `torchaudio` 2.11.1 (CUDA 13.4 wheels) and `torchelastic`, in a uv-managed Python 3.12 venv at `/opt/venv`
 - Runs as the non-root `_daemon_` user (UID 584792)
 - NVIDIA driver libraries are expected to be injected by the host runtime; no system CUDA toolkit is installed
 
@@ -131,7 +131,7 @@ kubectl get pods -A
 
    ```bash
    sudo /snap/k8s/current/bin/ctr --address /run/containerd/containerd.sock --namespace k8s.io \
-     images import --base-name localhost/pytorch pytorch_2.7.1-cuda12.8-cudnn9-runtime_amd64.rock
+     images import --base-name localhost/pytorch pytorch_2.15.0-cuda13.4-cudnn9-runtime_amd64.rock
    ```
 
 3. Check that the image exists:
