@@ -39,6 +39,12 @@ parts:
 
   pytorch:
     plugin: nil
+    source: https://github.com/pytorch/pytorch.git
+    source-type: git
+    source-tag: v2.15.0
+    source-depth: 1
+    # Only requirements*.txt are used; PyTorch's third_party submodules are large.
+    source-submodules: []
     overlay-packages:
       - ca-certificates
       - g++
@@ -84,7 +90,8 @@ parts:
       export UV_HTTP_TIMEOUT=500
       export UV_HTTP_RETRIES=5
 
-      uv pip install -r "${CRAFT_PROJECT_DIR}/requirements.txt"
+      # Also pulls in requirements-build.txt via its `-r` line.
+      uv pip install -r "${CRAFT_PART_SRC}/requirements.txt"
 
       # CUDA-enabled PyTorch, pinned to match this rock's declared version.
       # Per-architecture index selection (kept for completeness, even though
