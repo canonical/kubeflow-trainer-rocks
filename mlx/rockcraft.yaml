@@ -8,7 +8,7 @@ name: mlx-runtime
 summary: MLX distributed runtime for NVIDIA GPUs
 description: |
   An MLX runtime environment for distributed training on NVIDIA GPUs.
-version: 2.1.0-cuda12.8.1-devel
+version: 2.4.0-cuda13.4.3-devel
 license: Apache-2.0
 base: ubuntu@22.04
 # Default for standalone runs; the ClusterTrainingRuntime runs as UID 1000 (mpiuser).
@@ -81,6 +81,24 @@ parts:
 
       echo "Port ${PORT}" >> ${CRAFT_PART_INSTALL}${MPI_HOME}/.sshd_config
 
+  openmpi:
+    plugin: nil
+    source: https://download.open-mpi.org/release/open-mpi/v5.0/openmpi-5.0.10.tar.bz2
+    source-checksum: sha256/0acecc4fc218e5debdbcb8a41d182c6b0f1d29393015ed763b2a91d5d7374cc6
+    build-packages:
+      # Customization: upstream's curl, ca-certificates and bzip2 dropped; source and source-checksum download, verify and unpack.
+      - g++
+      - make
+      - perl
+      - zlib1g-dev
+    override-build: |
+      set -eux -o pipefail
+
+      # Customization: --prefix=/usr, not /usr/local: the rock can't run upstream's ldconfig, and /usr/lib needs no ld cache.
+      ./configure --prefix=/usr
+      make -j"${CRAFT_PARALLEL_BUILD_COUNT}"
+      make install DESTDIR="${CRAFT_PART_INSTALL}"
+
   cuda_mlx:
     plugin: nil
     after: [mpioperator_base]
@@ -98,9 +116,7 @@ parts:
       # --- MLX ---
       - openssh-server
       - openssh-client
-      - libcap2-bin # purged after setcap
       - g++
-      - libopenmpi-dev
       - libblas-dev
       - liblapack-dev
       - liblapacke-dev
@@ -209,12 +225,6 @@ parts:
       # --- MLX ---
       rm -f /usr/bin/python && ln -s /usr/bin/python3 /usr/bin/python
 
-      # Setting capabilities for sshd to bind to low-numbered ports without running as root.
-      # Same step as upstream, but it has no effect: rockcraft drops file capabilities when packing the final image.
-      # TODO: no effect until rockcraft keeps file capabilities: https://github.com/canonical/rockcraft/issues/683
-      setcap CAP_NET_BIND_SERVICE=+eip /usr/sbin/sshd
-      apt remove libcap2-bin -y
-
     source: https://github.com/kubeflow/trainer
     source-type: git
     source-tag: v2.1.0
@@ -222,7 +232,6 @@ parts:
     build-packages:
       # --- MLX ---
       - g++
-      - libopenmpi-dev
       - python3-dev
       - pip
     build-environment:
@@ -232,8 +241,6 @@ parts:
       set -eux -o pipefail
 
       # --- MLX ---
-
-      # Upstream's setcap on sshd runs in override-overlay instead.
 
       # Upstream's useradd runs in non-root-user part's overlay script instead; here it would only change the build machine.
 
