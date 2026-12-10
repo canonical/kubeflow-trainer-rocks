@@ -250,6 +250,9 @@ parts:
     build-environment:
       - HOME: "/home/mpiuser"
       - PATH: "$HOME/.local/bin:$PATH"
+      # Customization: Ubuntu 26.04's Python is externally managed (PEP 668). The upstream image installs with --user
+      # as well; the rock needs the same layout (~/.local copied into the image), so opt out of the check.
+      - PIP_BREAK_SYSTEM_PACKAGES: "1"
     override-build: |
       set -eux -o pipefail
 
