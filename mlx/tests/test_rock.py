@@ -200,13 +200,13 @@ def test_environment_variables():
     expected = {
         "HOME": "/home/mpiuser",
         "PATH": (
-            "/home/mpiuser/.local/bin:/usr/local/cuda/bin:/usr/local/sbin:"
-            "/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            "/home/mpiuser/.local/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:"
+            "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
         ),
-        "LD_LIBRARY_PATH": "/usr/local/cuda/lib64",
+        "LD_LIBRARY_PATH": "/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64",
         "LIBRARY_PATH": "/usr/local/cuda/lib64/stubs",
-        "CUDA_VERSION": "12.8.1",
-        "NCCL_VERSION": "2.25.1-1",
+        "CUDA_VERSION": "13.4.3",
+        "NCCL_VERSION": "2.32.3-1",
         "NVIDIA_VISIBLE_DEVICES": "all",
         "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
     }

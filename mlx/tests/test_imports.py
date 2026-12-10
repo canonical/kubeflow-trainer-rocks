@@ -6,12 +6,12 @@ import pytest
 @pytest.mark.parametrize(
     "package,version",
     [
-        ("mlx", "0.28.0"),
-        # Installed by the mlx[cuda] extra.
-        ("mlx-cuda", "0.28.0"),
+        ("mlx", "0.32.4"),
+        # Installed by the mlx[cuda13] extra.
+        ("mlx-cuda-13", "0.32.4"),
         ("mlx-data", "0.1.0"),
-        ("mlx-lm", "0.26.3"),
-        ("datasets", "4.0.0"),
+        ("mlx-lm", "0.31.3"),
+        ("datasets", "5.1.0"),
     ],
 )
 def test_package_version(rock_container, package, version):
