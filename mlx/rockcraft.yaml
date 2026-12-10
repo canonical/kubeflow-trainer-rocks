@@ -10,6 +10,9 @@ description: |
   An MLX runtime environment for distributed training on NVIDIA GPUs.
 version: 2.4.0-cuda13.4.3-devel
 license: Apache-2.0
+# Ubuntu 22.04 packages Open MPI 4.1.2, so build Open MPI 5 from source. The image stays on
+# Ubuntu 22.04 because mlx-data does not publish wheels for Python 3.14, the Python of
+# Ubuntu 26.04, the first Ubuntu LTS that packages Open MPI 5.
 base: ubuntu@22.04
 # Default for standalone runs; the ClusterTrainingRuntime runs as UID 1000 (mpiuser).
 run-user: _daemon_
