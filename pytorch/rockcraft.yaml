@@ -9,7 +9,7 @@ description: |
   training/inference on NVIDIA GPUs.
 version: "2.15.0-cuda13.4-cudnn9-runtime"
 license: Apache-2.0
-base: ubuntu@24.04
+base: ubuntu@26.04
 run-user: _daemon_
 
 platforms:
@@ -34,7 +34,7 @@ parts:
     override-build: |
       mkdir -p ${CRAFT_PART_INSTALL}/usr/share/rocks
       (echo "# os-release" && cat /etc/os-release && echo "# dpkg-query" && \
-      dpkg-query --root=${CRAFT_PROJECT_DIR}/../bundles/ubuntu-24.04/rootfs/ -f '${db:Status-Abbrev},${binary:Package},${Version},${source:Package},${Source:Version}\n' -W) \
+      dpkg-query --root=${CRAFT_PROJECT_DIR}/../bundles/ubuntu-26.04/rootfs/ -f '${db:Status-Abbrev},${binary:Package},${Version},${source:Package},${Source:Version}\n' -W) \
       > ${CRAFT_PART_INSTALL}/usr/share/rocks/dpkg.query
 
   pytorch:
