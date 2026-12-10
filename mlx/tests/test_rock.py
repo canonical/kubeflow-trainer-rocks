@@ -9,6 +9,8 @@ import yaml
 
 # The ClusterTrainingRuntime runs as mpiuser rather than the rock's run-user.
 MPI_USER_ID = "1000"
+# Must match the openmpi part's source in rockcraft.yaml; Ubuntu 22.04 packages 4.1.2.
+OPENMPI_VERSION = "5.0.10"
 
 
 def test_container_is_running(rock_container):
@@ -85,6 +87,17 @@ def test_pip_available(rock_container):
     )
     # Ubuntu's pip 22.0.2 in /usr/lib/python3/dist-packages means the upgrade didn't ship.
     assert "/home/mpiuser/.local/lib/python3.10/site-packages/pip" in result.stdout
+
+
+def test_openmpi_version(rock_container):
+    """Test that the Open MPI built from source is shipped, not Ubuntu's older package."""
+    result = subprocess.run(
+        ["docker", "exec", rock_container[1], "mpirun", "--version"],
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.splitlines()[0] == f"mpirun (Open MPI) {OPENMPI_VERSION}"
 
 
 @pytest.mark.parametrize(
