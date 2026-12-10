@@ -1,8 +1,8 @@
 # Based on: https://github.com/kubeflow/trainer/blob/v2.4.0/cmd/runtimes/mlx/Dockerfile
 # Based on: https://github.com/kubeflow/mpi-operator/blob/v0.8.2/build/base/Dockerfile
-# Based on: https://gitlab.com/nvidia/container-images/cuda/-/blob/master/dist/13.4.3/ubuntu2204/devel/Dockerfile?ref_type=heads
-# Based on: https://gitlab.com/nvidia/container-images/cuda/-/blob/master/dist/13.4.3/ubuntu2204/runtime/Dockerfile?ref_type=heads
-# Based on: https://gitlab.com/nvidia/container-images/cuda/-/blob/master/dist/13.4.3/ubuntu2204/base/Dockerfile?ref_type=heads
+# Based on: https://gitlab.com/nvidia/container-images/cuda/-/blob/master/dist/13.4.3/ubuntu2604/devel/Dockerfile?ref_type=heads
+# Based on: https://gitlab.com/nvidia/container-images/cuda/-/blob/master/dist/13.4.3/ubuntu2604/runtime/Dockerfile?ref_type=heads
+# Based on: https://gitlab.com/nvidia/container-images/cuda/-/blob/master/dist/13.4.3/ubuntu2604/base/Dockerfile?ref_type=heads
 
 name: mlx-runtime
 summary: MLX distributed runtime for NVIDIA GPUs
@@ -10,7 +10,7 @@ description: |
   An MLX runtime environment for distributed training on NVIDIA GPUs.
 version: 2.4.0-cuda13.4.3-devel
 license: Apache-2.0
-base: ubuntu@22.04
+base: ubuntu@26.04
 # Default for standalone runs; the ClusterTrainingRuntime runs as UID 1000 (mpiuser).
 run-user: _daemon_
 
@@ -141,7 +141,7 @@ parts:
       apt-get update && apt-get upgrade -y
 
       # Install the NVIDIA CUDA keyring and set up the repository.
-      curl -fsSLO "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/${NVARCH}/cuda-keyring_1.1-1_all.deb"
+      curl -fsSLO "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2604/${NVARCH}/cuda-keyring_1.1-1_all.deb"
       dpkg -i cuda-keyring_1.1-1_all.deb
       apt-get purge --autoremove -y curl
       rm -f cuda-keyring_1.1-1_all.deb # Customization: upstream leaves the .deb in /; removed here.
@@ -291,5 +291,5 @@ parts:
     override-build: |
       mkdir -p ${CRAFT_PART_INSTALL}/usr/share/rocks
       (echo "# os-release" && cat /etc/os-release && echo "# dpkg-query" && \
-      dpkg-query --root=${CRAFT_PROJECT_DIR}/../bundles/ubuntu-22.04/rootfs/ -f '${db:Status-Abbrev},${binary:Package},${Version},${source:Package},${Source:Version}\n' -W) \
+      dpkg-query --root=${CRAFT_PROJECT_DIR}/../bundles/ubuntu-26.04/rootfs/ -f '${db:Status-Abbrev},${binary:Package},${Version},${source:Package},${Source:Version}\n' -W) \
       > ${CRAFT_PART_INSTALL}/usr/share/rocks/dpkg.query
