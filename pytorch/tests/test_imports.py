@@ -39,7 +39,7 @@ def test_torch_version(rock_container):
         text=True,
         check=True,
     )
-    assert result.stdout.strip().startswith("2.7.1")
+    assert result.stdout.strip().startswith("2.15.0")
 
 
 def test_torch_compiled_with_cuda(rock_container):
