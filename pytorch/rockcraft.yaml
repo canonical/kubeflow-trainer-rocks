@@ -84,8 +84,7 @@ parts:
       export PATH="/root/.local/bin:$PATH"
 
       # --clear makes this idempotent across retries in a cached build instance.
-      # --managed-python: the build host's system 3.12 would otherwise satisfy
-      # "3.12", leaving the venv linked to /usr/bin/python3.12, absent from the rock.
+      # --managed-python prevents uv from using the host's Python interpreter.
       uv venv --managed-python --python "${PYTHON_VERSION}" "${VIRTUAL_ENV}" --clear
 
       # Raise uv's read timeout/retries so slow mirrors don't abort the build.
