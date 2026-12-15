@@ -49,3 +49,23 @@ def test_security_manifest(rock_container):
         ],
         check=True,
     )
+
+
+@pytest.mark.parametrize(
+    "env_var,expected",
+    [
+        ("VIRTUAL_ENV", "/opt/venv"),
+        ("NVIDIA_VISIBLE_DEVICES", "all"),
+        ("NVIDIA_DRIVER_CAPABILITIES", "compute,utility"),
+        ("PYTORCH_VERSION", "2.15.0"),
+    ],
+)
+def test_environment_variables(rock_container, env_var, expected):
+    """Test that the rock sets the expected environment variables to their expected values."""
+    result = subprocess.run(
+        ["docker", "exec", rock_container[1], "printenv", env_var],
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip() == expected
