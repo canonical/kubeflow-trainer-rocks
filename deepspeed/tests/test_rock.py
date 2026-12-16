@@ -71,9 +71,11 @@ def test_pip_check(rock_container):
     """
     Test that every installed package's dependencies are installed.
 
-    pip runs on the build machine, so a dependency met by the build machine's
-    system packages but missing from the rock (e.g. torch's setuptools) would
-    otherwise only fail at runtime.
+    Without `--ignore-installed` on the requirements install in rockcraft.yaml,
+    pip skips torch's setuptools because the build machine already has it, so
+    the rock ships without it. This test then fails with
+    "torch 2.15.0 requires setuptools, which is not installed", instead of
+    DeepSpeed training failing at runtime with "No module named 'setuptools'".
     """
     subprocess.run(
         ["docker", "exec", rock_container[1], "python", "-m", "pip", "check"],

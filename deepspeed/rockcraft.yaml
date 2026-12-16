@@ -266,9 +266,11 @@ parts:
 
       # Installed on the build machine (HOME=/home/mpiuser), then copied into the final rock.
       pip install --user --upgrade --ignore-installed pip
-      # Customization: --ignore-installed, so every dependency lands in ~/.local. Without it, pip skips
-      # requirements already met by the build machine's system Python packages (e.g. python3-setuptools,
-      # which torch needs), and those packages are not in the rock.
+      # Customization: --ignore-installed. This pip runs on the build machine, not in the rock.
+      # Without the flag, pip skips any requirement the build machine's system Python already has,
+      # so it never lands in ~/.local. For example, torch needs setuptools, the build machine has
+      # python3-setuptools, the rock doesn't: the rock ships without setuptools and DeepSpeed training
+      # fails with "No module named 'setuptools'". With the flag, pip installs every requirement into ~/.local.
       pip install --user --ignore-installed -r "${CRAFT_PART_SRC}/cmd/runtimes/deepspeed/requirements.txt"
       mkdir -p "${CRAFT_PART_INSTALL}${HOME}" "${CRAFT_PART_INSTALL}${HOME}/.cache"
       cp -a "${HOME}/.local" "${CRAFT_PART_INSTALL}${HOME}/"
