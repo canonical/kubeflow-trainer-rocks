@@ -283,7 +283,7 @@ parts:
       - HOME: "/home/mpiuser"
     overlay-script: |
       # Ubuntu images ship an "ubuntu" user with UID 1000 since 24.04; remove it so mpiuser takes UID 1000, as upstream does.
-      if grep -q '^ubuntu:' "${CRAFT_OVERLAY}/etc/passwd"; then userdel -R "${CRAFT_OVERLAY}" -r ubuntu; fi
+      userdel -R "${CRAFT_OVERLAY}" -r ubuntu
       # Create mpiuser for the MPI processes; UID 1000 is hardcoded to match the ClusterTrainingRuntime's runAsUser.
       # Customization: password '*' instead of useradd's default '!'. Rockcraft's run-user leaves /etc/shadow
       # world-readable, so the workers' non-root sshd sees '!' as a locked account and rejects the launcher's

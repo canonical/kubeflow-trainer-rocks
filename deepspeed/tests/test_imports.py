@@ -18,7 +18,11 @@ import pytest
     ],
 )
 def test_package_version(rock_container, package, version):
-    """Test installed package versions match the pins in requirements.txt."""
+    """Test installed package versions match the pins in upstream requirements.txt.
+
+    The rock installs that file from the trainer source tag:
+    https://github.com/kubeflow/trainer/blob/v2.4.0/cmd/runtimes/deepspeed/requirements.txt
+    """
     result = subprocess.run(
         [
             "docker",
