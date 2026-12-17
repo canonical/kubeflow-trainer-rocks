@@ -67,6 +67,22 @@ def test_binaries(rock_container, binary):
     )
 
 
+def test_pip_check(rock_container):
+    """
+    Test that every installed package's dependencies are installed.
+
+    Without `--ignore-installed` on the requirements install in rockcraft.yaml,
+    pip skips torch's setuptools because the build machine already has it, so
+    the rock ships without it. This test then fails with
+    "torch 2.15.0 requires setuptools, which is not installed", instead of
+    DeepSpeed training failing at runtime with "No module named 'setuptools'".
+    """
+    subprocess.run(
+        ["docker", "exec", rock_container[1], "python", "-m", "pip", "check"],
+        check=True,
+    )
+
+
 def test_pip_available(rock_container):
     """Test that the Kubeflow SDK's `python -m pip` uses the upgraded pip in mpiuser's ~/.local."""
     result = subprocess.run(
@@ -83,8 +99,8 @@ def test_pip_available(rock_container):
         text=True,
         check=True,
     )
-    # Ubuntu's pip 22.0.2 in /usr/lib/python3/dist-packages means the upgrade didn't ship.
-    assert "/home/mpiuser/.local/lib/python3.10/site-packages/pip" in result.stdout
+    # Ubuntu's pip in /usr/lib/python3/dist-packages means the upgrade didn't ship.
+    assert "/home/mpiuser/.local/lib/python3.14/site-packages/pip" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -200,15 +216,16 @@ def test_environment_variables():
     expected = {
         "HOME": "/home/mpiuser",
         "PATH": (
-            "/home/mpiuser/.local/bin:/usr/local/cuda/bin:/usr/local/sbin:"
-            "/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            "/home/mpiuser/.local/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:"
+            "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
         ),
-        "LD_LIBRARY_PATH": "/usr/local/cuda/lib64",
+        "LD_LIBRARY_PATH": "/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64",
         "LIBRARY_PATH": "/usr/local/cuda/lib64/stubs",
-        "CUDA_VERSION": "12.8.1",
-        "NCCL_VERSION": "2.25.1-1",
+        "CUDA_VERSION": "13.4.3",
+        "NCCL_VERSION": "2.32.3-1",
         "NVIDIA_VISIBLE_DEVICES": "all",
         "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+        "PIP_BREAK_SYSTEM_PACKAGES": "1",
     }
     environment = yaml.safe_load(Path("rockcraft.yaml").read_text())["environment"]
     assert {var: environment.get(var) for var in expected} == expected
